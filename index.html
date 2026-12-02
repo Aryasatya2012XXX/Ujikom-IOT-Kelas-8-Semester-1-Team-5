@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transporter Controller</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="console-wrapper">
+        <div class="handheld-console">
+
+            <!-- LEFT WING: D-PAD -->
+            <aside class="console-wing wing-left" aria-label="Directional Pad">
+                <div class="dpad">
+                    <div class="dpad-center"></div>
+
+                    <button type="button" class="dpad-btn dpad-up" id="btnForward" data-command="DOWN" title="Forward (W / ↑)" aria-label="Forward">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 19V5M5 12l7-7 7 7" />
+                        </svg>
+                    </button>
+
+                    <button type="button" class="dpad-btn dpad-down" id="btnBackward" data-command="UP" title="Backward (S / ↓)" aria-label="Backward">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 5v14M5 12l7 7 7-7" />
+                        </svg>
+                    </button>
+
+                    <button type="button" class="dpad-btn dpad-left" id="btnLeft" data-command="LEFT" title="Turn Left (A / ←)" aria-label="Left">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 12H5M12 5l-7 7 7 7" />
+                        </svg>
+                    </button>
+
+                    <button type="button" class="dpad-btn dpad-right" id="btnRight" data-command="RIGHT" title="Turn Right (D / →)" aria-label="Right">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+                <span class="wing-hint">WASD / ARROWS</span>
+            </aside>
+
+            <!-- CENTER OLED SCREEN -->
+            <main class="console-screen mode-login" id="consoleScreen">
+                <div class="screen-frame">
+                    <span class="corner corner-tl"></span>
+                    <span class="corner corner-tr"></span>
+                    <span class="corner corner-bl"></span>
+                    <span class="corner corner-br"></span>
+
+                    <!-- 1. CONTROLLER DASHBOARD -->
+                    <section class="screen-view" id="screenController" aria-label="Transporter Controller">
+                        <div>
+                            <header class="ctrl-header">
+                                <h1>TRANSPORTER <span class="gold-text">CONTROLLER</span></h1>
+                                <p class="ctrl-subtitle" id="ctrlSubtitle">Connect via Bluetooth to manage transporter telemetry</p>
+                            </header>
+
+                            <div class="status-row">
+                                <div class="status-pill" id="statusPill">
+                                    <span class="status-dot" id="statusDot"></span>
+                                    <span id="statusText">Status: Disconnected</span>
+                                </div>
+                            </div>
+
+                            <div class="bt-action-wrap">
+                                <button type="button" class="btn-bluetooth" id="btnConnect">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11" />
+                                    </svg>
+                                    <span id="btnConnectLabel">Connect Bluetooth</span>
+                                </button>
+                            </div>
+
+                            <div class="telemetry-grid">
+                                <!-- MOTOR SPEED CARD -->
+                                <div class="telemetry-card">
+                                    <div class="card-top">
+                                        <span class="card-label"><span class="card-dot"></span> MOTOR SPEED</span>
+                                        <span class="card-badge" id="pwmBadge">PWM 0%</span>
+                                    </div>
+                                    <div class="card-value-row">
+                                        <span class="card-value" id="speedValue">0.0</span>
+                                        <span class="card-unit">km/h</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill speed-fill" id="speedBar"></div>
+                                    </div>
+                                    <div class="card-foot">
+                                        <span id="speedStateText">0% (Idle)</span>
+                                        <span>Max: 100%</span>
+                                    </div>
+                                </div>
+
+                                <!-- BATTERY POWER CARD -->
+                                <div class="telemetry-card">
+                                    <div class="card-top">
+                                        <span class="card-label"><span class="card-dot"></span> BATTERY POWER</span>
+                                        <span class="card-badge" id="batteryBadge">NORMAL</span>
+                                    </div>
+                                    <div class="card-value-row">
+                                        <span class="card-value" id="batteryValue">85</span>
+                                        <span class="card-unit">%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" id="batteryBar" style="width: 85%;"></div>
+                                    </div>
+                                    <div class="card-foot">
+                                        <span>Charge Level</span>
+                                        <span id="batteryStatusLabel">Optimal</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="gripper-row">
+                                <button type="button" class="btn-gripper btn-grip" id="btnGrip" data-command="GRIP" title="Grip (G)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="7 10 12 15 17 10" />
+                                        <line x1="12" y1="15" x2="12" y2="3" />
+                                    </svg>
+                                    <span>GRIP</span>
+                                </button>
+
+                                <button type="button" class="btn-gripper btn-release" id="btnRelease" data-command="Release" title="Release Grip (R / O)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                                    </svg>
+                                    <span>RELEASE<br>GRIP</span>
+                                </button>
+                            </div>
+
+                            <div class="log-box">
+                                <div class="log-header">
+                                    <span class="log-title">SYSTEM ACTIVITY LOG</span>
+                                    <span class="log-state" id="logState">● READY</span>
+                                </div>
+                                <div class="log-entries" id="logEntries"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="ctrl-hint">Press the Square button to do a EMERGENCY STOP</p>
+                            <div class="ctrl-divider"></div>
+                            <footer class="ctrl-footer">
+                                <span class="speed-mode-indicator">△ MODE: <span id="driveModeLabel">NORMAL (75%)</span> &nbsp;|&nbsp; ✕ BRAKE</span>
+                                <button type="button" class="btn-logout" id="btnLogout">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                        <polyline points="16 17 21 12 16 7" />
+                                        <line x1="21" y1="12" x2="9" y2="12" />
+                                    </svg>
+                                    <span>LOGOUT</span>
+                                </button>
+                            </footer>
+                        </div>
+                    </section>
+
+                    <!-- 2. EMERGENCY STOP SCREEN -->
+                    <section class="screen-view center-state-view" id="screenEmergency" aria-label="Emergency Stop">
+                        <div class="center-state-body">
+                            <div class="emergency-icon-wrap">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                    <line x1="12" y1="9" x2="12" y2="13" />
+                                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                                </svg>
+                            </div>
+                            <h2 class="emergency-title">EMERGENCY BUTTON <span class="gold-text">IS PRESSED!</span></h2>
+                            <p class="emergency-sub">Release the Rectangle button to release</p>
+                        </div>
+                    </section>
+
+                    <!-- 3. SHUTTING DOWN SCREEN -->
+                    <section class="screen-view center-state-view" id="screenShutdown" aria-label="Shutting Down">
+                        <div class="center-state-body">
+                            <div class="shutdown-ring"></div>
+                            <h2 class="shutdown-title">
+                                SHUTTING DOWN <span class="gold-text">TRANSPORTER</span><br>
+                                CONTROLLER..
+                            </h2>
+                            <p class="state-subtitle">SYSTEM POWER DOWN IN PROGRESS</p>
+                        </div>
+                        <div class="state-bottom-line"></div>
+                    </section>
+
+                    <!-- 4. POWERED OFF SCREEN -->
+                    <section class="screen-view center-state-view" id="screenPowerOff" aria-label="System Powered Off">
+                        <div class="center-state-body">
+                            <button type="button" class="power-icon-btn" id="btnPowerOn" title="Power On">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                                    <line x1="12" y1="2" x2="12" y2="12" />
+                                </svg>
+                            </button>
+                            <h2 class="state-title">SYSTEM <span class="gold-text">OFFLINE</span></h2>
+                            <p class="state-subtitle">PRESS THE CROSS BUTTON TO POWER ON</p>
+                        </div>
+                        <div class="state-bottom-line"></div>
+                    </section>
+
+                    <!-- 5. WELCOME SCREEN -->
+                    <section class="screen-view center-state-view" id="screenWelcome" aria-label="Welcome">
+                        <div class="center-state-body">
+                            <div class="welcome-icon-box">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M7 3H5a2 2 0 0 0-2 2v2" />
+                                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                                    <path d="M17 21h2a2 2 0 0 0 2-2v-2" />
+                                    <circle cx="9" cy="10" r="1" fill="currentColor" />
+                                    <circle cx="15" cy="10" r="1" fill="currentColor" />
+                                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+                                </svg>
+                            </div>
+                            <h2 class="state-title">WEL<span class="gold-text">COME</span></h2>
+                            <p class="state-subtitle">PRESS THE CROSS BUTTON TO CONTINUE</p>
+                            <button type="button" class="btn-continue-prompt" id="btnWelcomeContinue">✕ Continue to Controller</button>
+                        </div>
+                        <div class="state-bottom-line"></div>
+                    </section>
+
+                    <!-- 6. SECURE ACCESS PORTAL (INITIAL ENTRY & ON LOGOUT) -->
+                    <section class="screen-view login-view active" id="screenLogin" aria-label="Secure Access Portal">
+                        <div>
+                            <div class="login-header">
+                                <div class="portal-badge">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm1 3h-2v-2h2v2z" />
+                                    </svg>
+                                    <span>SECURE ACCESS PORTAL</span>
+                                </div>
+                                <div class="login-title">CONTROLLER TRANSPORTER</div>
+                                <p class="login-sub">Sign in to access AGV telemetry and controls</p>
+                            </div>
+
+                            <form class="login-form" id="loginForm">
+                                <div class="auth-req-label">AUTHENTICATION REQUIRED</div>
+
+                                <div class="field-head">
+                                    <label for="operatorId">Operator ID</label>
+                                    <span class="field-meta">ID_FORMAT: OP-XXXX</span>
+                                </div>
+                                <input class="login-input" type="text" id="operatorId" placeholder="Enter Operator ID (e.g. OP-9482)" value="OP-9482" autocomplete="username">
+
+                                <div class="field-head">
+                                    <label for="operatorPassword">Password</label>
+                                    <button type="button" class="reset-link" id="btnResetCreds">Reset Credentials</button>
+                                </div>
+                                <input class="login-input" type="password" id="operatorPassword" placeholder="Enter password" value="transporter123" autocomplete="current-password">
+
+                                <div class="login-options">
+                                    <label class="remember-wrap">
+                                        <input type="checkbox" id="rememberTerminal" checked>
+                                        <span>Remember Terminal</span>
+                                    </label>
+                                    <span class="tls-label">TLS 1.3 SECURED</span>
+                                </div>
+
+                                <button type="submit" class="btn-login">LOGIN &rarr;</button>
+                                <div class="login-error" id="loginError"></div>
+                            </form>
+                        </div>
+
+                        <div class="login-footer">
+                            <div class="login-footer-line"></div>
+                            <div class="login-status-text">SYSTEM STATUS: OPTIMAL</div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- RIGHT WING: PLAYSTATION ACTION BUTTONS -->
+            <aside class="console-wing wing-right" aria-label="Action Buttons">
+                <div class="action-diamond">
+                    <!-- Triangle: Cycle Speed / Drive Mode -->
+                    <button type="button" class="ps-btn ps-triangle" id="btnTriangle" title="Triangle: Cycle Speed Mode (T)" aria-label="Triangle - Speed Mode">
+                        <svg viewBox="0 0 24 24">
+                            <polygon points="12 5 20 19 4 19" />
+                        </svg>
+                    </button>
+
+                    <!-- Circle: Shutdown -->
+                    <button type="button" class="ps-btn ps-circle" id="btnCircle" title="Circle: Shut Down Controller (Backspace)" aria-label="Circle - Shut Down">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="8" />
+                        </svg>
+                    </button>
+
+                    <!-- Cross: Continue / Brake -->
+                    <button type="button" class="ps-btn ps-cross" id="btnCross" title="Cross: Continue / Soft Stop (Enter)" aria-label="Cross - Continue or Stop">
+                        <svg viewBox="0 0 24 24">
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                        </svg>
+                    </button>
+
+                    <!-- Square: Emergency Stop -->
+                    <button type="button" class="ps-btn ps-square" id="btnSquare" title="Square: Emergency Stop (Space)" aria-label="Square - Emergency Stop">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="5" y="5" width="14" height="14" rx="1.5" />
+                        </svg>
+                    </button>
+                </div>
+                <span class="wing-hint">□ E-STOP &nbsp; ○ OFF</span>
+            </aside>
+
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & SCREEN MANAGEMENT
+        // ==========================================
+        const SCREENS = {
+            CONTROLLER: "screenController",
+            EMERGENCY: "screenEmergency",
+            SHUTDOWN: "screenShutdown",
+            POWEROFF: "screenPowerOff",
+            WELCOME: "screenWelcome",
+            LOGIN: "screenLogin"
+        };
+
+        const DRIVE_MODES = [
+            { name: "LOW", pwm: 40, kmh: 1.2 },
+            { name: "NORMAL", pwm: 75, kmh: 2.4 },
+            { name: "TURBO", pwm: 100, kmh: 3.5 }
+        ];
+
+        const consoleScreen = document.getElementById("consoleScreen");
+        let currentScreen = SCREENS.CONTROLLER;
+        let currentModeIndex = 1; // NORMAL (75%)
+        let isEmergencyActive = false;
+        let isShuttingDown = false;
+        let shutdownTimer = null;
+        let startTime = Date.now();
+        let batteryLevel = 85;
+        let activeDirection = null;
+        let currentDisplayKmh = 0;
+        let targetDisplayKmh = 0;
+        let currentDisplayPwm = 0;
+        let targetDisplayPwm = 0;
+        let speedAnimFrame = null;
+
+        function switchScreen(screenId) {
+            currentScreen = screenId;
+            document.querySelectorAll(".screen-view").forEach(el => {
+                el.classList.toggle("active", el.id === screenId);
+            });
+            consoleScreen.classList.toggle("mode-login", screenId === SCREENS.LOGIN);
+        }
+
+        // ==========================================
+        // 2. SYSTEM ACTIVITY LOG & TELEMETRY UI
+        // ==========================================
+        const logEntries = document.getElementById("logEntries");
+        const speedValue = document.getElementById("speedValue");
+        const pwmBadge = document.getElementById("pwmBadge");
+        const speedBar = document.getElementById("speedBar");
+        const speedStateText = document.getElementById("speedStateText");
+        const batteryValue = document.getElementById("batteryValue");
+        const batteryBar = document.getElementById("batteryBar");
+        const batteryBadge = document.getElementById("batteryBadge");
+        const batteryStatusLabel = document.getElementById("batteryStatusLabel");
+        const driveModeLabel = document.getElementById("driveModeLabel");
+        const btnGrip = document.getElementById("btnGrip");
+        const btnRelease = document.getElementById("btnRelease");
+
+        function formatElapsed() {
+            const totalSec = Math.floor((Date.now() - startTime) / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+            const secs = String(totalSec % 60).padStart(2, "0");
+            return `[${mins}:${secs}]`;
+        }
+
+        function addLog(message, tag = "OK", tagType = "ok") {
+            const row = document.createElement("div");
+            row.className = "log-row";
+
+            const msgSpan = document.createElement("span");
+            msgSpan.className = "log-msg";
+
+            const timeSpan = document.createElement("span");
+            timeSpan.className = "log-time";
+            timeSpan.textContent = formatElapsed();
+
+            msgSpan.appendChild(timeSpan);
+            msgSpan.appendChild(document.createTextNode(" " + message));
+
+            const tagSpan = document.createElement("span");
+            tagSpan.className = `log-tag tag-${tagType}`;
+            tagSpan.textContent = tag;
+
+            row.appendChild(msgSpan);
+            row.appendChild(tagSpan);
+
+            logEntries.prepend(row);
+
+            while (logEntries.children.length > 25) {
+                logEntries.removeChild(logEntries.lastElementChild);
+            }
+        }
+
+        function animateSpeedTelemetry() {
+            currentDisplayKmh += (targetDisplayKmh - currentDisplayKmh) * 0.28;
+            currentDisplayPwm += (targetDisplayPwm - currentDisplayPwm) * 0.28;
+
+            if (Math.abs(targetDisplayKmh - currentDisplayKmh) < 0.03) {
+                currentDisplayKmh = targetDisplayKmh;
+            }
+            if (Math.abs(targetDisplayPwm - currentDisplayPwm) < 0.5) {
+                currentDisplayPwm = targetDisplayPwm;
+            }
+
+            const pwmRounded = Math.round(currentDisplayPwm);
+            speedValue.textContent = currentDisplayKmh.toFixed(1);
+            pwmBadge.textContent = `PWM ${pwmRounded}%`;
+            speedBar.style.width = `${pwmRounded}%`;
+
+            if (currentDisplayKmh !== targetDisplayKmh || currentDisplayPwm !== targetDisplayPwm) {
+                speedAnimFrame = requestAnimationFrame(animateSpeedTelemetry);
+            } else {
+                speedAnimFrame = null;
+            }
+        }
+
+        function updateSpeedUI(directionLabel) {
+            if (!directionLabel) {
+                activeDirection = null;
+                targetDisplayKmh = 0;
+                targetDisplayPwm = 0;
+                speedStateText.textContent = "0% (Idle)";
+            } else {
+                const mode = DRIVE_MODES[currentModeIndex];
+                activeDirection = directionLabel;
+                targetDisplayKmh = mode.kmh;
+                targetDisplayPwm = mode.pwm;
+                speedStateText.textContent = `${mode.pwm}% (${directionLabel})`;
+            }
+
+            if (!speedAnimFrame) {
+                speedAnimFrame = requestAnimationFrame(animateSpeedTelemetry);
+            }
+        }
+
+        function updateBatteryUI(percent) {
+            batteryLevel = Math.max(0, Math.min(100, Math.round(percent)));
+            batteryValue.textContent = String(batteryLevel);
+            batteryBar.style.width = `${batteryLevel}%`;
+
+            if (batteryLevel <= 20) {
+                batteryBadge.textContent = "LOW";
+                batteryStatusLabel.textContent = "Recharge";
+            } else if (batteryLevel >= 80) {
+                batteryBadge.textContent = "NORMAL";
+                batteryStatusLabel.textContent = "Optimal";
+            } else {
+                batteryBadge.textContent = "NORMAL";
+                batteryStatusLabel.textContent = "Good";
+            }
+        }
+
+        function initLogs() {
+            logEntries.innerHTML = "";
+            addLog("Transporter controller initialized.", "OK", "ok");
+            addLog("System ready. Awaiting Bluetooth pairing...", "STANDBY", "standby");
+        }
+
+        // ==========================================
+        // 3. KONFIGURASI WEB BLUETOOTH (BLE UART)
+        // ==========================================
+        // UUID standar Nordic UART (banyak digunakan di ESP32 & mikrokontroler)
+        const BLE_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+        const BLE_CHARACTERISTIC_TX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // Browser write to ESP32
+
+        // Alternatif UUID umum (HM-10 / CC2541)
+        const BLE_SERVICE_ALT = "0000ffe0-0000-1000-8000-00805f9b34fb";
+        const BLE_CHARACTERISTIC_ALT = "0000ffe1-0000-1000-8000-00805f9b34fb";
+
+        let bluetoothDevice = null;
+        let rxCharacteristic = null;
+
+        const btnConnect = document.getElementById("btnConnect");
+        const btnConnectLabel = document.getElementById("btnConnectLabel");
+        const statusPill = document.getElementById("statusPill");
+        const statusText = document.getElementById("statusText");
+        const ctrlSubtitle = document.getElementById("ctrlSubtitle");
+        const logState = document.getElementById("logState");
+
+        // Periksa dukungan Web Bluetooth di browser
+        function isWebBluetoothSupported() {
+            if (!navigator.bluetooth) {
+                addLog("Browser belum mendukung Web Bluetooth API.", "WARN", "warn");
+                alert("Browser ini belum mendukung Web Bluetooth API. Disarankan menggunakan Google Chrome, Microsoft Edge, atau Opera melalui localhost/HTTPS.");
+                return false;
+            }
+            return true;
+        }
+
+        // Fungsi menghubungkan Bluetooth
+        async function connectBluetooth() {
+            if (!isWebBluetoothSupported()) return;
+
+            try {
+                statusText.textContent = "Status: Mencari perangkat...";
+                addLog("Mencari perangkat BLE Transporter...", "STANDBY", "standby");
+
+                // Minta izin ke pengguna untuk memilih perangkat BLE
+                bluetoothDevice = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [BLE_SERVICE_UUID, BLE_SERVICE_ALT]
+                });
+
+                statusText.textContent = `Menghubungkan ke ${bluetoothDevice.name || "Perangkat"}...`;
+
+                // Hubungkan ke GATT Server
+                bluetoothDevice.addEventListener("gattserverdisconnected", onDisconnected);
+                const server = await bluetoothDevice.gatt.connect();
+
+                // Cari service BLE UART (micro:bit / Nordic UART)
+                let service;
+                try {
+                    service = await server.getPrimaryService(BLE_SERVICE_UUID);
+                    // Dapatkan karakteristik yang dapat ditulis (write)
+                    const chars = await service.getCharacteristics();
+                    rxCharacteristic = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+                    if (!rxCharacteristic) {
+                        rxCharacteristic = await service.getCharacteristic(BLE_CHARACTERISTIC_TX);
+                    }
+                } catch (e) {
+                    // Coba alternatif service HM-10
+                    service = await server.getPrimaryService(BLE_SERVICE_ALT);
+                    rxCharacteristic = await service.getCharacteristic(BLE_CHARACTERISTIC_ALT);
+                }
+
+                // Perbarui status UI
+                statusPill.classList.add("connected");
+                statusText.textContent = `Status: Connected (${bluetoothDevice.name || "micro:bit"})`;
+                ctrlSubtitle.textContent = "Active telemetry link established via BLE";
+                btnConnectLabel.textContent = "Disconnect Bluetooth";
+                logState.textContent = "● ONLINE";
+                logState.classList.add("online");
+                addLog(`Connected to ${bluetoothDevice.name || "micro:bit"} successfully.`, "ACTIVE", "active");
+
+            } catch (error) {
+                console.error("Gagal menghubungkan Bluetooth:", error);
+                statusText.textContent = "Status: Disconnected";
+                statusPill.classList.remove("connected");
+                ctrlSubtitle.textContent = "Connect via Bluetooth to manage transporter telemetry";
+                btnConnectLabel.textContent = "Connect Bluetooth";
+                logState.textContent = "● READY";
+                logState.classList.remove("online");
+                if (error.name !== "NotFoundError") {
+                    addLog(`BLE error: ${error.message}`, "WARN", "warn");
+                    alert("Koneksi gagal: " + error.message);
+                } else {
+                    addLog("Bluetooth pairing cancelled.", "STANDBY", "standby");
+                }
+            }
+        }
+
+        // Fungsi memutuskan koneksi Bluetooth
+        function disconnectBluetooth() {
+            if (bluetoothDevice && bluetoothDevice.gatt.connected) {
+                bluetoothDevice.gatt.disconnect();
+            }
+        }
+
+        // Handler saat koneksi terputus
+        function onDisconnected() {
+            statusPill.classList.remove("connected");
+            statusText.textContent = "Status: Disconnected";
+            ctrlSubtitle.textContent = "Connect via Bluetooth to manage transporter telemetry";
+            btnConnectLabel.textContent = "Connect Bluetooth";
+            logState.textContent = "● READY";
+            logState.classList.remove("online");
+            rxCharacteristic = null;
+            bluetoothDevice = null;
+            updateSpeedUI(null);
+            addLog("Bluetooth link disconnected.", "STANDBY", "standby");
+        }
+
+        // Toggle tombol Connect / Disconnect
+        btnConnect.addEventListener("click", function () {
+            if (bluetoothDevice && bluetoothDevice.gatt.connected) {
+                disconnectBluetooth();
+            } else {
+                connectBluetooth();
+            }
+        });
+
+        // ==========================================
+        // 4. FUNGSI MENGIRIM PERINTAH
+        // ==========================================
+        async function sendCommand(command) {
+            console.log("Kirim perintah:", command);
+
+            if (rxCharacteristic) {
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(command + "\n");
+
+                    if (rxCharacteristic.writeValueWithResponse) {
+                        await rxCharacteristic.writeValueWithResponse(data);
+                    } else {
+                        await rxCharacteristic.writeValue(data);
+                    }
+                } catch (error) {
+                    console.error("Gagal mengirim perintah via Bluetooth:", error);
+                    addLog(`Gagal kirim (${command}): ${error.message}`, "WARN", "warn");
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. EVENT LISTENER UNTUK TOMBOL-TOMBOL UI
+        // ==========================================
+        const DIRECTION_LABELS = {
+            "DOWN": "Forward",
+            "UP": "Backward",
+            "LEFT": "Left",
+            "RIGHT": "Right"
+        };
+
+        function handleCommandUI(cmd) {
+            if (cmd === "UP" || cmd === "DOWN" || cmd === "LEFT" || cmd === "RIGHT") {
+                const dirLabel = DIRECTION_LABELS[cmd] || cmd;
+                updateSpeedUI(dirLabel);
+                addLog(`Drive command: ${dirLabel.toUpperCase()} (${cmd})`, "ACTIVE", "active");
+            } else if (cmd === "STOP") {
+                updateSpeedUI(null);
+                addLog("Command sent: STOP", "ALERT", "alert");
+            } else if (cmd === "GRIP") {
+                btnGrip.classList.add("engaged");
+                btnRelease.classList.remove("active-key");
+                addLog("Gripper engaged (GRIP).", "ACTIVE", "active");
+            } else if (cmd === "Release") {
+                btnGrip.classList.remove("engaged");
+                btnRelease.classList.add("active-key");
+                setTimeout(() => btnRelease.classList.remove("active-key"), 200);
+                addLog("Gripper released (Release).", "OK", "ok");
+            }
+        }
+
+        const controlButtons = document.querySelectorAll("[data-command]");
+        controlButtons.forEach(button => {
+            button.addEventListener("pointerdown", () => button.classList.add("active"));
+            button.addEventListener("pointerup", () => button.classList.remove("active"));
+            button.addEventListener("pointerleave", () => button.classList.remove("active"));
+            button.addEventListener("pointercancel", () => button.classList.remove("active"));
+
+            button.addEventListener("click", () => {
+                if (currentScreen !== SCREENS.CONTROLLER || isEmergencyActive || isShuttingDown) return;
+                const cmd = button.getAttribute("data-command");
+                sendCommand(cmd);
+                handleCommandUI(cmd);
+            });
+        });
+
+        // ==========================================
+        // 5. PLAYSTATION FACE BUTTONS LOGIC
+        // ==========================================
+        const btnSquare = document.getElementById("btnSquare");
+        const btnCircle = document.getElementById("btnCircle");
+        const btnCross = document.getElementById("btnCross");
+        const btnTriangle = document.getElementById("btnTriangle");
+
+        function clearDriveStateVisuals() {
+            document.querySelectorAll(".dpad-btn").forEach(btn => btn.classList.remove("active", "active-key"));
+        }
+
+        // SQUARE: EMERGENCY STOP (HOLD TO ENGAGE, RELEASE TO RETURN)
+        function engageEmergencyStop() {
+            if (currentScreen !== SCREENS.CONTROLLER || isEmergencyActive || isShuttingDown) return;
+
+            isEmergencyActive = true;
+            clearDriveStateVisuals();
+            btnSquare.classList.add("engaged", "active");
+            sendCommand("STOP");
+            updateSpeedUI(null);
+            addLog("EMERGENCY STOP ACTIVATED!", "ALERT", "alert");
+            switchScreen(SCREENS.EMERGENCY);
+        }
+
+        function releaseEmergencyStop() {
+            btnSquare.classList.remove("engaged", "active");
+            if (!isEmergencyActive) return;
+            isEmergencyActive = false;
+            addLog("Emergency stop released. Standby.", "OK", "ok");
+            switchScreen(SCREENS.CONTROLLER);
+        }
+
+        btnSquare.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            try { btnSquare.setPointerCapture(e.pointerId); } catch (_) {}
+            engageEmergencyStop();
+        });
+        btnSquare.addEventListener("pointerup", releaseEmergencyStop);
+        btnSquare.addEventListener("pointercancel", releaseEmergencyStop);
+        window.addEventListener("blur", releaseEmergencyStop);
+
+        // CIRCLE: SHUTTING DOWN
+        function triggerShutdown() {
+            if (isShuttingDown) return;
+            if (currentScreen === SCREENS.POWEROFF || currentScreen === SCREENS.LOGIN) return;
+
+            isShuttingDown = true;
+            isEmergencyActive = false;
+            clearDriveStateVisuals();
+            btnSquare.classList.remove("engaged", "active");
+            btnCircle.classList.add("active");
+
+            sendCommand("STOP");
+            updateSpeedUI(null);
+            addLog("System shutdown initiated...", "WARN", "warn");
+            switchScreen(SCREENS.SHUTDOWN);
+
+            if (shutdownTimer) clearTimeout(shutdownTimer);
+            shutdownTimer = setTimeout(() => {
+                disconnectBluetooth();
+                btnCircle.classList.remove("active");
+                isShuttingDown = false;
+                switchScreen(SCREENS.POWEROFF);
+            }, 2200);
+        }
+
+        btnCircle.addEventListener("click", triggerShutdown);
+
+        // CROSS: CONTINUE / POWER ON / SOFT STOP
+        function triggerCross() {
+            btnCross.classList.add("active");
+            setTimeout(() => btnCross.classList.remove("active"), 150);
+
+            if (currentScreen === SCREENS.WELCOME) {
+                switchScreen(SCREENS.CONTROLLER);
+                return;
+            }
+            if (currentScreen === SCREENS.POWEROFF) {
+                startTime = Date.now();
+                initLogs();
+                switchScreen(SCREENS.WELCOME);
+                return;
+            }
+            if (currentScreen === SCREENS.CONTROLLER && !isEmergencyActive) {
+                sendCommand("STOP");
+                updateSpeedUI(null);
+                addLog("Soft stop engaged (Cross).", "OK", "ok");
+            }
+        }
+
+        btnCross.addEventListener("click", triggerCross);
+        document.getElementById("btnWelcomeContinue").addEventListener("click", triggerCross);
+        document.getElementById("btnPowerOn").addEventListener("click", triggerCross);
+
+        // TRIANGLE: CYCLE DRIVE SPEED MODE
+        function triggerTriangle() {
+            btnTriangle.classList.add("active");
+            setTimeout(() => btnTriangle.classList.remove("active"), 150);
+
+            if (currentScreen !== SCREENS.CONTROLLER || isEmergencyActive || isShuttingDown) return;
+            currentModeIndex = (currentModeIndex + 1) % DRIVE_MODES.length;
+            const mode = DRIVE_MODES[currentModeIndex];
+            driveModeLabel.textContent = `${mode.name} (${mode.pwm}%)`;
+            if (activeDirection) {
+                updateSpeedUI(activeDirection);
+            }
+            addLog(`Drive mode set to ${mode.name} (${mode.pwm}% PWM).`, "OK", "ok");
+        }
+
+        btnTriangle.addEventListener("click", triggerTriangle);
+
+        // ==========================================
+        // 6. LOGOUT & SECURE ACCESS PORTAL
+        // ==========================================
+        const btnLogout = document.getElementById("btnLogout");
+        const loginForm = document.getElementById("loginForm");
+        const operatorIdInput = document.getElementById("operatorId");
+        const operatorPassInput = document.getElementById("operatorPassword");
+        const loginError = document.getElementById("loginError");
+
+        const rememberCheckbox = document.getElementById("rememberTerminal");
+
+        const savedOperatorId = localStorage.getItem("rememberedOperatorId");
+        if (savedOperatorId) {
+            operatorIdInput.value = savedOperatorId;
+            rememberCheckbox.checked = true;
+        }
+
+        btnLogout.addEventListener("click", () => {
+            sendCommand("STOP");
+            disconnectBluetooth();
+            sessionStorage.removeItem("isLoggedIn");
+            loginError.textContent = "";
+            switchScreen(SCREENS.LOGIN);
+        });
+
+        document.getElementById("btnResetCreds").addEventListener("click", () => {
+            operatorIdInput.value = "OP-9482";
+            operatorPassInput.value = "transporter123";
+            loginError.style.color = "#dcb253";
+            loginError.textContent = "Default credentials restored (OP-9482).";
+        });
+
+        loginForm.addEventListener("submit", e => {
+            e.preventDefault();
+            const opId = operatorIdInput.value.trim();
+            const pass = operatorPassInput.value.trim();
+
+            if (!opId || !pass) {
+                loginError.style.color = "#f87171";
+                loginError.textContent = "Please enter both Operator ID and Password.";
+                return;
+            }
+
+            if (rememberCheckbox.checked) {
+                localStorage.setItem("rememberedOperatorId", opId.toUpperCase());
+            } else {
+                localStorage.removeItem("rememberedOperatorId");
+            }
+
+            loginError.textContent = "";
+            sessionStorage.setItem("isLoggedIn", "true");
+            initLogs();
+            addLog(`Operator ${opId.toUpperCase()} authenticated.`, "ACTIVE", "active");
+            switchScreen(SCREENS.WELCOME);
+        });
+
+        // ==========================================
+        // 7. KONTROL KEYBOARD (WASD & ARROW KEYS)
+        // ==========================================
+        const keyMap = {
+            "ArrowUp": { id: "btnForward", command: "DOWN" },
+            "KeyW": { id: "btnForward", command: "DOWN" },
+            "ArrowDown": { id: "btnBackward", command: "UP" },
+            "KeyS": { id: "btnBackward", command: "UP" },
+            "ArrowLeft": { id: "btnLeft", command: "LEFT" },
+            "KeyA": { id: "btnLeft", command: "LEFT" },
+            "ArrowRight": { id: "btnRight", command: "RIGHT" },
+            "KeyD": { id: "btnRight", command: "RIGHT" },
+            "KeyX": { id: "btnSquare", command: "STOP" },
+            "KeyG": { id: "btnGrip", command: "GRIP" },
+            "KeyO": { id: "btnRelease", command: "Release" },
+            "KeyR": { id: "btnRelease", command: "Release" }
+        };
+
+        window.addEventListener("keydown", function (event) {
+            // Abaikan jika fokus di input field
+            if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") return;
+
+            if (event.code === "Space" && !event.repeat) {
+                event.preventDefault();
+                engageEmergencyStop();
+                return;
+            }
+            if (event.code === "Enter" && !event.repeat && currentScreen !== SCREENS.LOGIN) {
+                event.preventDefault();
+                triggerCross();
+                return;
+            }
+            if (event.code === "KeyT" && !event.repeat) {
+                triggerTriangle();
+                return;
+            }
+            if (event.code === "Backspace" && !event.repeat) {
+                event.preventDefault();
+                triggerShutdown();
+                return;
+            }
+
+            const mapping = keyMap[event.code];
+            if (mapping) {
+                event.preventDefault();
+                if (currentScreen !== SCREENS.CONTROLLER || isEmergencyActive || isShuttingDown) return;
+                const btn = document.getElementById(mapping.id);
+                if (btn && !btn.classList.contains("active-key")) {
+                    btn.classList.add("active-key", "active");
+                    sendCommand(mapping.command);
+                    handleCommandUI(mapping.command);
+                }
+            }
+        });
+
+        window.addEventListener("keyup", function (event) {
+            if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") return;
+
+            if (event.code === "Space") {
+                event.preventDefault();
+                releaseEmergencyStop();
+                return;
+            }
+
+            const mapping = keyMap[event.code];
+            if (mapping) {
+                const btn = document.getElementById(mapping.id);
+                if (btn) {
+                    btn.classList.remove("active-key", "active");
+                }
+            }
+        });
+
+        // ==========================================
+        // 8. OPTIONAL PHYSICAL GAMEPAD SUPPORT
+        // ==========================================
+        let prevGamepadButtons = [];
+        function pressGamepadDir(btnId, cmd) {
+            if (currentScreen !== SCREENS.CONTROLLER || isEmergencyActive || isShuttingDown) return;
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.add("active");
+            sendCommand(cmd);
+            handleCommandUI(cmd);
+        }
+        function releaseGamepadDir(btnId) {
+            const btn = document.getElementById(btnId);
+            if (btn) btn.classList.remove("active");
+        }
+
+        function pollGamepad() {
+            const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+            const gp = gamepads && gamepads[0];
+            if (gp) {
+                const b = gp.buttons;
+                const pressed = i => b[i] && b[i].pressed;
+                const justPressed = i => pressed(i) && !prevGamepadButtons[i];
+                const justReleased = i => !pressed(i) && prevGamepadButtons[i];
+
+                if (justPressed(12)) pressGamepadDir("btnForward", "DOWN");
+                if (justReleased(12)) releaseGamepadDir("btnForward");
+                if (justPressed(13)) pressGamepadDir("btnBackward", "UP");
+                if (justReleased(13)) releaseGamepadDir("btnBackward");
+                if (justPressed(14)) pressGamepadDir("btnLeft", "LEFT");
+                if (justReleased(14)) releaseGamepadDir("btnLeft");
+                if (justPressed(15)) pressGamepadDir("btnRight", "RIGHT");
+                if (justReleased(15)) releaseGamepadDir("btnRight");
+
+                if (justPressed(2)) engageEmergencyStop();    // Square
+                if (justReleased(2)) releaseEmergencyStop();
+                if (justPressed(1)) triggerShutdown();        // Circle
+                if (justPressed(0)) triggerCross();           // Cross
+                if (justPressed(3)) triggerTriangle();        // Triangle
+
+                prevGamepadButtons = b.map(btn => btn.pressed);
+            }
+            requestAnimationFrame(pollGamepad);
+        }
+        requestAnimationFrame(pollGamepad);
+
+        // Initialize on Login screen first -> Welcome -> Controller
+        initLogs();
+        switchScreen(SCREENS.LOGIN);
+    </script>
+</body>
+
+</html>
